@@ -1,6 +1,5 @@
-// For more information about this file see https://dove.feathersjs.com/guides/cli/service.html
+// De films service registreren + de hooks
 import { authenticate } from '@feathersjs/authentication'
-
 import { hooks as schemaHooks } from '@feathersjs/schema'
 import {
   filmDataValidator,
@@ -20,18 +19,16 @@ export const filmMethods = ['find', 'get', 'create', 'patch', 'remove']
 export * from './films.class.js'
 export * from './films.schema.js'
 
-// A configure function that registers the service and its hooks via `app.configure`
-export const film = app => {
-  // Register our service on the Feathers application
+export const film = function (app) {
+  // service op /films zetten
   app.use(filmPath, new FilmService(getOptions(app)), {
-    // A list of all methods this service exposes externally
     methods: filmMethods,
-    // You can add additional custom events to be sent to clients here
     events: []
   })
-  // Initialize hooks
+
   app.service(filmPath).hooks({
     around: {
+      // voor ALLE methodes moet je ingelogd zijn (JWT-token)
       all: [
         authenticate('jwt'),
         schemaHooks.resolveExternal(filmExternalResolver),
@@ -42,6 +39,7 @@ export const film = app => {
       all: [schemaHooks.validateQuery(filmQueryValidator), schemaHooks.resolveQuery(filmQueryResolver)],
       find: [],
       get: [],
+      // eerst valideren, daarna userId invullen
       create: [schemaHooks.validateData(filmDataValidator), schemaHooks.resolveData(filmDataResolver)],
       patch: [schemaHooks.validateData(filmPatchValidator), schemaHooks.resolveData(filmPatchResolver)],
       remove: []
