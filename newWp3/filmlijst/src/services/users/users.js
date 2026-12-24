@@ -13,6 +13,7 @@ import {
   userQueryResolver
 } from './users.schema.js'
 import { UserService, getOptions } from './users.class.js'
+import { checkEmail } from '../../hooks/check-email.js'
 
 export const userPath = 'users'
 export const userMethods = ['find', 'get', 'create', 'patch', 'remove']
@@ -21,7 +22,7 @@ export * from './users.class.js'
 export * from './users.schema.js'
 
 // A configure function that registers the service and its hooks via `app.configure`
-export const user = app => {
+export const user = function (app) {
   // Register our service on the Feathers application
   app.use(userPath, new UserService(getOptions(app)), {
     // A list of all methods this service exposes externally
@@ -44,7 +45,12 @@ export const user = app => {
       all: [schemaHooks.validateQuery(userQueryValidator), schemaHooks.resolveQuery(userQueryResolver)],
       find: [],
       get: [],
-      create: [schemaHooks.validateData(userDataValidator), schemaHooks.resolveData(userDataResolver)],
+      // eerst valideren, dan dubbel email controleren, dan wachtwoord hashen
+      create: [
+        schemaHooks.validateData(userDataValidator),
+        checkEmail,
+        schemaHooks.resolveData(userDataResolver)
+      ],
       patch: [schemaHooks.validateData(userPatchValidator), schemaHooks.resolveData(userPatchResolver)],
       remove: []
     },

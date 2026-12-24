@@ -4,8 +4,12 @@ import { logger } from './logger.js'
 const port = app.get('port')
 const host = app.get('host')
 
-process.on('unhandledRejection', reason => logger.error('Unhandled Rejection %O', reason))
+// fouten die niemand opvangt tonen we in de log
+process.on('unhandledRejection', function (reason) {
+  logger.error('Unhandled Rejection %O', reason)
+})
 
-app.listen(port).then(() => {
-  logger.info(`Feathers app listening on http://${host}:${port}`)
+// de server starten
+app.listen(port).then(function () {
+  logger.info('Feathers app luistert op http://' + host + ':' + port)
 })

@@ -1,0 +1,15 @@
+### 1. user registreren (mag zonder token)
+POST http://localhost:3030/users
+Content-Type: application/json
+
+{"email": "jan@test.be", "password": "jan123"}
+
+### 2. inloggen -> het token bewaren in {{token}}
+POST http://localhost:3030/authentication
+Content-Type: application/json
+
+{"strategy": "local", "email": "jan@test.be", "password": "jan123"}
+
+> {%
+    client.global.set("token", response.body.accessToken);
+%}

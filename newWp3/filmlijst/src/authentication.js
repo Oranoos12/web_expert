@@ -2,7 +2,7 @@
 import { AuthenticationService, JWTStrategy } from '@feathersjs/authentication'
 import { LocalStrategy } from '@feathersjs/authentication-local'
 
-export const authentication = app => {
+export const authentication = function (app) {
   const authentication = new AuthenticationService(app)
 
   authentication.register('jwt', new JWTStrategy())

@@ -1,6 +1,6 @@
 import { logger } from '../logger.js'
 
-export const logError = async (context, next) => {
+export const logError = async function (context, next) {
   try {
     await next()
   } catch (error) {

@@ -9,8 +9,8 @@ import { dataValidator, queryValidator } from '../../validators.js'
 export const userSchema = Type.Object(
   {
     _id: ObjectIdSchema(),
-    email: Type.String(),
-    password: Type.Optional(Type.String())
+    email: Type.String({ format: 'email' }),
+    password: Type.Optional(Type.String({ minLength: 6 }))
   },
   { $id: 'User', additionalProperties: false }
 )
@@ -18,8 +18,10 @@ export const userValidator = getValidator(userSchema, dataValidator)
 export const userResolver = resolve({})
 
 export const userExternalResolver = resolve({
-  // The password should never be visible externally
-  password: async () => undefined
+ // wat de buitenwereld ziet: nooit het wachtwoord
+   password: async function () {
+    return undefined
+  }
 })
 
 // Schema for creating new entries
@@ -32,7 +34,7 @@ export const userDataResolver = resolve({
 })
 
 // Schema for updating existing entries
-export const userPatchSchema = Type.Partial(userSchema, {
+export const userPatchSchema = Type.Partial(Type.Pick(userSchema, ['email', 'password']), {
   $id: 'UserPatch'
 })
 export const userPatchValidator = getValidator(userPatchSchema, dataValidator)
@@ -52,8 +54,8 @@ export const userQuerySchema = Type.Intersect(
 )
 export const userQueryValidator = getValidator(userQuerySchema, queryValidator)
 export const userQueryResolver = resolve({
-  // If there is a user (e.g. with authentication), they are only allowed to see their own data
-  _id: async (value, user, context) => {
+  // een ingelogde user ziet alleen zichzelf
+  _id: async function (value, user, context) {
     if (context.params.user) {
       return context.params.user._id
     }
