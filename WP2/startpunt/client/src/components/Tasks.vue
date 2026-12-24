@@ -16,6 +16,7 @@
             <UpdatableTask :task="task" @update-task="handleTaskUpdate" />
           </div>
         </div>
+        <!-- new deel -->
         <p v-else-if="!loading">No tasks available. Click "Retrieve My Tasks" to load your tasks.</p>
       </div>
       <div v-if="user.roles?.includes('admin')">
