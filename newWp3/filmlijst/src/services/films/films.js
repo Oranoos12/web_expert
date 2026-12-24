@@ -1,6 +1,8 @@
 // De films service registreren + de hooks
 import { authenticate } from '@feathersjs/authentication'
 import { hooks as schemaHooks } from '@feathersjs/schema'
+import checkPermissions from 'feathers-permissions'
+
 import {
   filmDataValidator,
   filmPatchValidator,
@@ -42,7 +44,8 @@ export const film = function (app) {
       // eerst valideren, daarna userId invullen
       create: [schemaHooks.validateData(filmDataValidator), schemaHooks.resolveData(filmDataResolver)],
       patch: [schemaHooks.validateData(filmPatchValidator), schemaHooks.resolveData(filmPatchResolver)],
-      remove: []
+      // alleen een admin mag een film verwijderen
+      remove: [checkPermissions({ roles: ['admin'] })]
     },
     after: {
       all: []

@@ -36,7 +36,8 @@
     "prettier": "npx prettier \"**/*.js\" --write",
     "mocha": "cross-env NODE_ENV=test mocha test/ --recursive --exit",
     "test": "npm run mocha",
-    "bundle:client": "npm pack --pack-destination ./public"
+    "bundle:client": "npm pack --pack-destination ./public",
+    "seed": "node seed.js"
   },
   "dependencies": {
     "@feathersjs/adapter-commons": "^5.0.57",
@@ -54,6 +55,7 @@
     "@feathersjs/transport-commons": "^5.0.57",
     "@feathersjs/typebox": "^5.0.57",
     "compression": "^1.8.2",
+    "feathers-permissions": "^2.1.4",
     "mongodb": "^7.10.0",
     "winston": "^3.19.0"
   },

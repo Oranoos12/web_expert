@@ -50,6 +50,24 @@ Content-Type: application/json
 
 {"score": 8}
 
-### 9. route 5: film verwijderen (DELETE)
+### 9. route 5: gewone user mag niet verwijderen -> 403 Forbidden
 DELETE http://localhost:3030/films/{{filmId}}
 Authorization: Bearer {{token}}
+
+### 10. inloggen als admin (eerst: npm run seed)
+POST http://localhost:3030/authentication
+Content-Type: application/json
+
+{"strategy": "local", "email": "admin@films.be", "password": "admin123"}
+
+> {%
+    client.global.set("adminToken", response.body.accessToken);
+%}
+
+### 11. admin ziet alle films van alle users
+GET http://localhost:3030/films
+Authorization: Bearer {{adminToken}}
+
+### 12. admin verwijdert de film -> 200
+DELETE http://localhost:3030/films/{{filmId}}
+Authorization: Bearer {{adminToken}}

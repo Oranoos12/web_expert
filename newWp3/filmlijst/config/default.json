@@ -29,6 +29,10 @@
     "local": {
       "usernameField": "email",
       "passwordField": "password"
-    }
+    },
+     "admin": {
+       "email": "admin@films.be",
+       "password": "admin123"
+  }
   }
 }
