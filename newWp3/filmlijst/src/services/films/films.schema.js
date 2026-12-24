@@ -46,10 +46,15 @@ export const filmQuerySchema = Type.Intersect(
 )
 export const filmQueryValidator = getValidator(filmQuerySchema, queryValidator)
 export const filmQueryResolver = resolve({
-  // een user ziet en wijzigt alleen zijn eigen films
   userId: async function (value, query, context) {
-    if (context.params.user) {
-      return context.params.user._id
+    const user = context.params.user
+    // een admin ziet alle films
+    if (user && user.permissions && user.permissions.includes('admin')) {
+      return value
+    }
+    // een gewone user ziet en wijzigt alleen zijn eigen films
+    if (user) {
+      return user._id
     }
     return value
   }

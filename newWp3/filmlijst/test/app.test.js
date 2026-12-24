@@ -1,39 +1,45 @@
-// For more information about this file see https://dove.feathersjs.com/guides/cli/app.test.html
+// Testen van de app zelf: server starten en pagina's opvragen
 import assert from 'assert'
 import axios from 'axios'
 import { app } from '../src/app.js'
 
 const port = app.get('port')
-const appUrl = `http://${app.get('host')}:${port}`
+const appUrl = 'http://' + app.get('host') + ':' + port
 
-describe('Feathers application tests', () => {
-  let server
-
-  before(async () => {
-    server = await app.listen(port)
+describe('Feathers app', function () {
+  before(async function () {
+    await app.listen(port)
   })
 
-  after(async () => {
+  after(async function () {
     await app.teardown()
   })
 
-  it('starts and shows the index page', async () => {
-    const { data } = await axios.get(appUrl)
-
-    assert.ok(data.indexOf('<html lang="en">') !== -1)
+  it('toont de startpagina (frontend)', async function () {
+    const response = await axios.get(appUrl)
+    assert.ok(response.data.indexOf('Filmlijst') !== -1)
   })
 
-  it('shows a 404 JSON error', async () => {
+  it('geeft een 404 als JSON bij een onbekende url', async function () {
+    let status = 0
+    let naam = ''
     try {
-      await axios.get(`${appUrl}/path/to/nowhere`, {
-        responseType: 'json'
-      })
-      assert.fail('should never get here')
+      await axios.get(appUrl + '/bestaat/niet', { responseType: 'json' })
     } catch (error) {
-      const { response } = error
-      assert.strictEqual(response?.status, 404)
-      assert.strictEqual(response?.data?.code, 404)
-      assert.strictEqual(response?.data?.name, 'NotFound')
+      status = error.response.status
+      naam = error.response.data.name
     }
+    assert.strictEqual(status, 404)
+    assert.strictEqual(naam, 'NotFound')
+  })
+
+  it('geeft 401 bij GET /films zonder token', async function () {
+    let status = 0
+    try {
+      await axios.get(appUrl + '/films')
+    } catch (error) {
+      status = error.response.status
+    }
+    assert.strictEqual(status, 401)
   })
 })

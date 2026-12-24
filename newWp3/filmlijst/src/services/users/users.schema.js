@@ -1,60 +1,68 @@
-// Schema's voor films: 3 velden met validatie
+// Schema's voor users: hoe ziet een user eruit en wat wordt gecontroleerd
 import { resolve } from '@feathersjs/schema'
 import { Type, getValidator, querySyntax } from '@feathersjs/typebox'
 import { ObjectIdSchema } from '@feathersjs/typebox'
+import { passwordHash } from '@feathersjs/authentication-local'
 import { dataValidator, queryValidator } from '../../validators.js'
 
-// hoofdschema: zo staat een film in de databank
-export const filmSchema = Type.Object(
+// hoofdschema: zo staat een user in de databank
+export const userSchema = Type.Object(
   {
     _id: ObjectIdSchema(),
-    titel: Type.String({ minLength: 2, maxLength: 100 }),
-    jaar: Type.Integer({ minimum: 1900, maximum: 2030 }),
-    score: Type.Integer({ minimum: 1, maximum: 10 }),
-    userId: Type.String({ objectid: true })
+    email: Type.String({ format: 'email' }),
+    password: Type.Optional(Type.String({ minLength: 6 })),
+    permissions: Type.Optional(Type.Array(Type.String()))
   },
-  { $id: 'Film', additionalProperties: false }
+  { $id: 'User', additionalProperties: false }
 )
-export const filmValidator = getValidator(filmSchema, dataValidator)
-export const filmResolver = resolve({})
-export const filmExternalResolver = resolve({})
+export const userValidator = getValidator(userSchema, dataValidator)
+export const userResolver = resolve({})
 
-// toevoegen (create): titel, jaar en score zijn verplicht
-export const filmDataSchema = Type.Pick(filmSchema, ['titel', 'jaar', 'score'], {
-  $id: 'FilmData'
-})
-export const filmDataValidator = getValidator(filmDataSchema, dataValidator)
-export const filmDataResolver = resolve({
-  // userId komt uit het token van de ingelogde user
-  userId: async function (value, film, context) {
-    return context.params.user._id
+// wat de buitenwereld ziet: nooit het wachtwoord
+export const userExternalResolver = resolve({
+  password: async function () {
+    return undefined
   }
 })
 
-// aanpassen (patch): dezelfde velden, maar niet verplicht
-export const filmPatchSchema = Type.Partial(Type.Pick(filmSchema, ['titel', 'jaar', 'score']), {
-  $id: 'FilmPatch'
+// registreren (create): email, wachtwoord en (enkel intern) de rol
+export const userDataSchema = Type.Pick(userSchema, ['email', 'password', 'permissions'], {
+  $id: 'UserData'
 })
-export const filmPatchValidator = getValidator(filmPatchSchema, dataValidator)
-export const filmPatchResolver = resolve({})
+export const userDataValidator = getValidator(userDataSchema, dataValidator)
+export const userDataResolver = resolve({
+  // het wachtwoord wordt gehasht voor het in de databank komt
+  password: passwordHash({ strategy: 'local' }),
+  // wie zich registreert via REST of socket is altijd een gewone user
+  permissions: async function (value, user, context) {
+    if (context.params.provider) {
+      return ['user']
+    }
+    return value
+  }
+})
 
-// zoeken (query): op deze velden mag je zoeken
-export const filmQueryProperties = Type.Pick(filmSchema, ['_id', 'titel', 'jaar', 'score', 'userId'])
-export const filmQuerySchema = Type.Intersect(
-  [querySyntax(filmQueryProperties), Type.Object({}, { additionalProperties: false })],
+// aanpassen (patch): email en/of wachtwoord, NIET de rol
+export const userPatchSchema = Type.Partial(Type.Pick(userSchema, ['email', 'password']), {
+  $id: 'UserPatch'
+})
+export const userPatchValidator = getValidator(userPatchSchema, dataValidator)
+export const userPatchResolver = resolve({
+  password: passwordHash({ strategy: 'local' })
+})
+
+// zoeken (query): op _id en email
+export const userQueryProperties = Type.Pick(userSchema, ['_id', 'email'])
+export const userQuerySchema = Type.Intersect(
+  [querySyntax(userQueryProperties), Type.Object({}, { additionalProperties: false })],
   { additionalProperties: false }
 )
-export const filmQueryValidator = getValidator(filmQuerySchema, queryValidator)
-export const filmQueryResolver = resolve({
-  userId: async function (value, query, context) {
-    const user = context.params.user
-    // een admin ziet alle films
-    if (user && user.permissions && user.permissions.includes('admin')) {
-      return value
-    }
-    // een gewone user ziet en wijzigt alleen zijn eigen films
-    if (user) {
-      return user._id
+export const userQueryValidator = getValidator(userQuerySchema, queryValidator)
+export const userQueryResolver = resolve({
+  // een ingelogde user ziet alleen zichzelf
+  _id: async function (value, user, context) {
+    if (context.params.user) {
+      return context.params.user._id
     }
     return value
   }

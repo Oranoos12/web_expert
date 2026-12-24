@@ -158,6 +158,23 @@ async function verwijderFilm(id) {
   }
 }
 
+// SOCKETS: de server stuurt een event als een film verandert
+// -> lijst opnieuw laden, zonder de pagina te verversen
+function toonMelding(tekst) {
+  document.getElementById('melding').textContent = 'Live: ' + tekst
+  laadFilms()
+}
+
+client.service('films').on('created', function (film) {
+  toonMelding('film toegevoegd: ' + film.titel)
+})
+client.service('films').on('patched', function (film) {
+  toonMelding('film aangepast: ' + film.titel)
+})
+client.service('films').on('removed', function (film) {
+  toonMelding('film verwijderd: ' + film.titel)
+})
+
 // bij het openen van de pagina: is er nog een token? dan meteen ingelogd
 async function start() {
   try {

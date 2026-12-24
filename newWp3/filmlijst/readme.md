@@ -1,40 +1,48 @@
-# filmlijst
+# Filmlijst (WP3 - FeathersJS)
 
-> WP3 filmlijst
+Elke user bewaart zijn films met een titel, een jaar en een score.
+Een admin ziet alle films en mag films verwijderen.
+De frontend toont wijzigingen live via Socket.io.
 
-## About
+## Starten
 
-This project uses [Feathers](http://feathersjs.com). An open source framework for building APIs and real-time applications.
+1. MongoDB starten (in de map newWp3): `docker compose up -d`
+2. Packages installeren (in de map filmlijst): `npm install`
+3. De admin aanmaken: `npm run seed`
+4. De server starten: `npm run dev`
+5. Open http://localhost:3030
 
-## Getting Started
+Admin: `admin@films.be` / `admin123` (zie `config/default.json`).
 
-1. Make sure you have [NodeJS](https://nodejs.org/) and [npm](https://www.npmjs.com/) installed.
-2. Install your dependencies
+## Routes (met JWT-token)
 
-    ```
-    cd path/to/filmlijst
-    npm install
-    ```
+| Methode | Route | Wie |
+| --- | --- | --- |
+| POST | /users | iedereen (registreren) |
+| POST | /authentication | iedereen (inloggen) |
+| GET | /films | user: eigen films, admin: alle films |
+| GET | /films/:id | eigenaar of admin |
+| POST | /films | ingelogde user |
+| PATCH | /films/:id | eigenaar of admin |
+| DELETE | /films/:id | alleen admin |
 
-3. Start your app
+Alle requests staan in `films.http` (WebStorm http-client).
 
-    ```
-    npm start
-    ```
+## Validatie
 
-## Testing
+- titel: tekst van 2 tot 100 tekens
+- jaar: geheel getal van 1900 tot 2030
+- score: geheel getal van 1 tot 10
+- email: geldig email, maar 1 keer (anders 409)
+- wachtwoord: minstens 6 tekens
 
-Run `npm test` and all your tests in the `test/` directory will be run.
+## Testen
 
-## Scaffolding
+`npm run coverage` voert alle testen uit (mocha) en toont de code coverage (c8).
 
-This app comes with a powerful command line interface for Feathers. Here are a few things it can do:
+## Extra's
 
-```
-$ npx feathers help                           # Show all commands
-$ npx feathers generate service               # Generate a new Service
-```
-
-## Help
-
-For more information on all the things you can do with Feathers visit [docs.feathersjs.com](http://docs.feathersjs.com).
+- frontend in `public/` (HTML + JavaScript)
+- testen met meer dan 60% coverage
+- sockets: live updates in de frontend (`src/channels.js` + `public/app.js`)
+- role-based authentication met feathers-permissions (admin / user)
